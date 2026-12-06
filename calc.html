@@ -33,7 +33,7 @@
 }
 </script>
 <style>
-:root{--indigo:#252B61;--vermilion:#E8543E;--ink:#20244a;--muted:#5b5f7d;--line:#e2e4ee;--bg:#f6f7fb;--ok:#1e7e4f;--warn:#c76d00}
+:root{--indigo:#252B61;--vermilion:#C2331F;--ink:#20244a;--muted:#5b5f7d;--line:#e2e4ee;--bg:#f6f7fb;--ok:#145a36;--warn:#8a4600}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Microsoft YaHei",sans-serif;line-height:1.7}
 .wrap{max-width:860px;margin:0 auto;padding:0 20px}
@@ -52,16 +52,16 @@ h2{margin:0 0 14px;font-size:1.18rem;border-left:5px solid var(--vermilion);padd
 .lang-switch{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .lang-btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:.88rem}
 .lang-btn.active{background:var(--indigo);color:#fff;border-color:var(--indigo)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
 label{display:block;font-size:.9rem;font-weight:600;margin-bottom:4px}
 input[type="number"],select{width:100%;padding:10px 12px;border:1px solid #cfd3e4;border-radius:10px;font-size:1rem;color:var(--ink);background:#fff}
 .wall-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .wall-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .wall-title{font-weight:700;font-size:1rem}
 .pill{padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
-.pill.ok{background:#e7f6ee;color:var(--ok)}
-.pill.warn{background:#fff3e0;color:var(--warn)}
-.pill.over{background:#fdecea;color:var(--vermilion)}
+.pill.ok{background:#e1f3e9;color:var(--ok)}
+.pill.warn{background:#fff0d4;color:var(--warn)}
+.pill.over{background:#fdecea;color:#b22714}
 .bar-bg{height:10px;background:#eceef6;border-radius:999px;overflow:hidden;margin:10px 0 6px}
 .bar-fill{height:100%;background:var(--indigo);transition:width .2s}
 .bar-fill.warn{background:var(--warn)}
@@ -103,18 +103,18 @@ footer a{color:#fff}
     <h2 id="sec-input">条件を入力（端末内のみで計算・外部送信なし）</h2>
     <div class="grid">
       <div>
-        <label for="wageInput" id="lbl-wage">年間の給与・賞与見込み（交通費除く・円）</label>
-        <input id="wageInput" type="number" min="0" step="10000" value="1150000">
+        <label for="wageInput" id="lbl-wage">年間の給与・賞与見込み（課税交通費を含み、非課税交通費を除く・円）</label>
+        <input id="wageInput" type="number" min="0" max="100000000" step="10000" inputmode="numeric" value="1150000">
       </div>
       <div>
         <label for="commuteInput" id="lbl-commute">年間の非課税通勤交通費（円）</label>
-        <input id="commuteInput" type="number" min="0" step="1000" value="96000">
+        <input id="commuteInput" type="number" min="0" max="100000000" step="1000" inputmode="numeric" value="96000">
       </div>
       <div>
         <label for="profileSelect" id="lbl-profile">扶養区分</label>
         <select id="profileSelect">
           <option value="general" id="opt-general">一般パート・配偶者（社会保険 130万基準）</option>
-          <option value="student" id="opt-student">学生 19〜22歳（特定親族・社会保険 150万基準）</option>
+          <option value="student" id="opt-student">19〜22歳（特定親族・配偶者を除く社会保険 150万基準）</option>
         </select>
       </div>
       <div>
@@ -130,19 +130,20 @@ footer a{color:#fff}
 
   <section>
     <h2 id="sec-result">各「年収の壁」試算結果（2026年分目安）</h2>
+    <noscript><p class="note">※ 試算にはブラウザの JavaScript を有効にする必要があります。</p></noscript>
     <div id="results"></div>
-    <p class="note" id="note-disclaimer">※本試算は2026年12月施行の公開法令・基準（令和8年度税制改正大綱等）に基づく概算の目安です。実際の年末調整や社会保険被扶養者認定は、勤務先・加入健康保険組合・自治体の規定および12月勤務→1月支給などの支給日帰属が優先されます。</p>
+    <p class="note" id="note-disclaimer">※本試算は2026年12月施行の公開法令・基準（令和8年度税制改正等）に基づく概算の目安です。本人自身の社会保険加入資格（2026年10月より月収8.8万円要件撤廃・週20時間、2027年10月より36人以上企業へ拡大）は、勤務先ごとの契約条件により別途判定されます。実際の年末調整・被扶養者認定は、勤務先・健康保険組合・自治体の規定および所定支給日基準が優先されます。</p>
   </section>
 
   <section class="cta-box">
     <h2 id="cta-title">12月勤務・1月支給のズレも自動で正確に管理するなら</h2>
-    <p id="cta-desc">Web 試算器は年額の簡易チェック用です。iOS アプリ「年収の壁」なら、バイト先の締め日・支払日・銀行休業日調整を自動判定し、掛け持ち合算や電車内でも安心の金額非表示ウィジェットまで完全オフライン・広告なしで使えます。</p>
-    <a class="cta-btn" href="https://apps.apple.com/app/id6842327447" target="_blank" rel="noopener noreferrer" id="cta-link">App Store で「年収の壁」を見る（無料体験・買い切り）</a>
+    <p id="cta-desc">Web 試算器は年額の簡易チェック用です。iOS アプリ「年収の壁」なら、バイト先の締め日・支払日・銀行休業日調整を自動判定し、掛け持ち合算や金額非表示設定ができるウィジェットまでオフライン・広告なしで使えます。</p>
+    <a class="cta-btn" href="https://apps.apple.com/app/id6842327447" target="_blank" rel="noopener noreferrer" id="cta-link">App Store で「年収の壁」を見る（基本無料・買い切りあり）</a>
   </section>
 </main>
 <footer>
   <div class="wrap">
-    <p>© 2026 年収の壁 ｜ お問い合わせ: <a href="mailto:quannengjiaoshou@gmail.com">quannengjiaoshou@gmail.com</a></p>
+    <p>© 2026 年収の壁 ｜ お問い合わせ: <a href="mailto:ifueyou@gmail.com">ifueyou@gmail.com</a></p>
   </div>
 </footer>
 <script>
@@ -150,97 +151,112 @@ const I18N = {
   ja: {
     hdrBadge: "2026年12月 年末調整対応・登録不要",
     hdrTitle: "年収の壁 無料シミュレーター（178万・130万・150万）",
-    hdrLead: "給与額面と通勤交通費を入力するだけで、所得税・住民税・社会保険の扶養それぞれの残り額を即時チェックできます。",
+    hdrLead: "給与額面と通勤交通費を入力するだけで、所得税・住民税・社会保険の扶養それぞれの残り目安を即時チェックできます。",
     secInput: "条件を入力（端末内のみで計算・外部送信なし）",
-    lblWage: "年間の給与・賞与見込み（交通費除く・円）",
+    lblWage: "年間の給与・賞与見込み（課税交通費を含み、非課税交通費を除く・円）",
     lblCommute: "年間の非課税通勤交通費（円）",
     lblProfile: "扶養区分",
     optGeneral: "一般パート・配偶者（社会保険 130万基準）",
-    optStudent: "学生 19〜22歳（特定親族・社会保険 150万基準）",
-    lblGrade: "お住まいの住民税級地（目安）",
+    optStudent: "19〜22歳（特定親族・配偶者を除く社会保険 150万基準）",
+    lblGrade: "お住まいの住民税級地（目安・自治体確認推奨）",
     optG1: "1級地（東京23区・政令市など：119万円）",
     optG2: "2級地（中核市など：115.5万円）",
     optG3: "3級地（その他町村など：112万円）",
     secResult: "各「年収の壁」試算結果（2026年分目安）",
-    disclaimer: "※本試算は2026年12月施行の公開法令・基準（令和8年度税制改正大綱等）に基づく概算の目安です。実際の年末調整や社会保険被扶養者認定は、勤務先・加入健康保険組合・自治体の規定および12月勤務→1月支給などの支給日帰属が優先されます。",
+    disclaimer: "※本試算は2026年12月施行の公開法令・基準（令和8年度税制改正等）に基づく概算の目安です。本人自身の社会保険加入資格（2026年10月より月収8.8万円要件撤廃・週20時間、2027年10月より36人以上企業へ拡大）は勤務先ごとの契約条件により別途判定されます。実際の年末調整・被扶養者認定は勤務先・健康保険組合・自治体の規定および所定支給日基準が優先されます。",
     ctaTitle: "12月勤務・1月支給のズレも自動で正確に管理するなら",
-    ctaDesc: "Web 試算器は年額の簡易チェック用です。iOS アプリ「年収の壁」なら、バイト先の締め日・支払日・銀行休業日調整を自動判定し、掛け持ち合算や電車内でも安心の金額非表示ウィジェットまで完全オフライン・広告なしで使えます。",
-    ctaLink: "App Store で「年収の壁」を見る（無料体験・買い切り）",
-    within: "範囲内", near: "上限間近", over: "基準超過",
+    ctaDesc: "Web 試算器は年額の簡易チェック用です。iOS アプリ「年収の壁」なら、バイト先の締め日・支払日・銀行休業日調整を自動判定し、掛け持ち合算、留学生の週28h・休暇中8hアラート、金額非表示ウィジェットまでオフライン・広告なしで使えます。",
+    ctaLink: "App Store で「年収の壁」を見る（基本無料・買い切りあり）",
+    within: "目安範囲内", near: "上限間近", over: "基準超過",
     rem: "残り目安", overBy: "超過目安",
+    invalidInput: "0〜100,000,000 の整数（円）を入力してください（上限超過・小数・負数・空欄は試算できません）。",
+    specNormal: "特定扶養範囲内",
+    specFull: "満額控除（63万円）",
+    specTaper: "段階的逓減区間",
+    specOut: "控除終了（197万超）",
     walls: {
-      incomeTax: "所得税の壁（178万円・交通費除く）",
-      incomeDesc: "暦年の課税給与収入（非課税交通費は対象外）",
-      resident: "住民税非課税の壁（目安・交通費除く）",
-      residentDesc: "自治体級地ごとの非課税目安（翌年度課税の基準）",
-      social: "社会保険の扶養の壁（130万 / 150万・交通費込み）",
-      socialDesc: "多くの健康保険組合で非課税交通費も含めて判定されます",
-      specific: "特定親族特別控除（満額上限 150万円・19〜22歳）",
-      specificDesc: "150万円を超えると親側の控除額が段階的に減少（188万円で終了）"
+      incomeTax: "所得税の壁（178万円目安・日本居住者・給与のみ）",
+      incomeDesc: "暦年の課税給与収入（非課税交通費は対象外。留学生等の非居住者・租税条約は要件が異なります）",
+      resident: "住民税非課税の壁（目安・翌年度課税の基準）",
+      residentDesc: "2026年収入→2027年度課税（自治体ごとに異なるためお住まいの市区町村の案内もご確認ください）",
+      social: "社会保険の被扶養者収入目安（130万 / 150万未満・交通費込み）",
+      socialDesc: "被扶養者認定の収入参考線です。本人参保資格（週20h・企業規模等）は別途判定が必要です",
+      specific: "特定親族特別控除（19〜22歳・136万〜159万満額 / 197万上限）",
+      specificDesc: "136万円以下は特定扶養範囲、136万超〜159万円は扶養者側63万円満額控除、159万超〜197万円は段階的逓減（197万円超で終了）"
     }
   },
   zh: {
     hdrBadge: "2026年12月 年末调整适用 · 无需登录",
     hdrTitle: "日本年收入墙免费试算器（178万 / 130万 / 150万）",
-    hdrLead: "只需输入年工资与非课税通勤交通费，即可在本地立即核对所得税、住民税与社会保险扶养线的各自剩余额度。",
+    hdrLead: "只需输入年工资与非课税通勤交通费，即可在本地立即核对所得税、住民税与社会保险扶养参考线的剩余额度。",
     secInput: "输入试算条件（仅在浏览器本地计算，不上传任何数据）",
-    lblWage: "全年工资与奖金预计（不含交通费，日元）",
+    lblWage: "全年工资与奖金预计（含应税补贴、不含非课税交通费，日元）",
     lblCommute: "全年非课税通勤交通费（日元）",
     lblProfile: "扶养身份分类",
     optGeneral: "一般兼职 / 配偶扶养（社保 130 万基准）",
-    optStudent: "学生 19–22 岁（特定亲族 / 社保 150 万基准）",
-    lblGrade: "所在地区住民税级地（参考）",
+    optStudent: "19–22 岁（特定亲族 / 非配偶被扶养社保 150 万基准）",
+    lblGrade: "所在地区住民税级地（参考，建议核对自治体）",
     optG1: "1 级地（东京23区/政令市等：119 万）",
     optG2: "2 级地（中核市等：115.5 万）",
     optG3: "3 级地（其他市町村等：112 万）",
     secResult: "各「年收入墙」试算结果（2026 年参考）",
-    disclaimer: "※本工具结果基于 2026 年 12 月施行的公开法令（令和8年度税制改正大纲等）估算，仅供参考。实际年末调整与社保认定以用工单位、健康保险组合、自治体规定以及 12 月排班→次年 1 月发薪的实际到账日期归属为准。",
+    disclaimer: "※本工具结果基于 2026 年 12 月施行的公开法令估算，仅供参考。本人社会保险参保资格（2026年10月起撤销月薪8.8万要件、看周20小时，2027年10月起36人以上企业纳入）需另行按雇主合同条件判定。实际年末调整与扶养认定以用工单位、健康保险组合、自治体规定及约定发薪日口径为准。",
     ctaTitle: "想自动分算“12月打工、1月发薪”的跨年发薪日口径？",
-    ctaDesc: "网页版仅作年度估算。使用纯离线 iOS 应用「年収の壁」，支持结薪日、发薪月与日本银行休假日顺延、多家兼职合算、留学生28小时预警及锁屏防偷窥小组件，0 登录 0 广告。",
-    ctaLink: "前往 App Store 查看「年収の壁」（免费可用 / 一次性买断）",
-    within: "线内安全", near: "接近上限", over: "已超基准",
+    ctaDesc: "网页版仅作年度估算。离线运行的 iOS 应用「年収の壁」支持结薪日、发薪月与日本银行休假日顺延、多家兼职合算、留学生平时28h/长假8h工时预警及可隐藏金额小组件，0 登录 0 广告。",
+    ctaLink: "前往 App Store 查看「年収の壁」（基本免费 / 一次性买断）",
+    within: "参考线内", near: "接近上限", over: "已超基准",
     rem: "约剩余", overBy: "约超出",
+    invalidInput: "请输入 0 至 100,000,000 的整数日元金额（超限、留空、负数或小数暂不给出结论）。",
+    specNormal: "普通特定扶养范围",
+    specFull: "特别控除满额（63万）",
+    specTaper: "阶段递减区间",
+    specOut: "控除归零（超197万）",
     walls: {
-      incomeTax: "所得税之壁（178 万日元 · 不含交通费）",
-      incomeDesc: "按公历年1月–12月发放工资合计（不含非课税交通费）",
-      resident: "住民税非课税参考线（不含交通费）",
-      residentDesc: "按1–3级地估算（注意日本住民税以前一年收入作为次年度征税基准）",
-      social: "社会保险扶养之壁（130万 / 150万 · 含交通费）",
-      socialDesc: "多数健康保险组合会将通勤交通费计入今后12个月预估收入",
-      specific: "特定亲族特别控除（19–22岁 · 全额上限150万）",
-      specificDesc: "超过150万后父母方扣除额逐步递减，188万归零"
+      incomeTax: "所得税之壁（178 万日元参考 · 日本税务居民纯工资）",
+      incomeDesc: "按公历年应税工资合计（不含非课税交通费；留学生非居民或适用租税条约情形另计）",
+      resident: "住民税非课税参考线（次年度征税基准）",
+      residentDesc: "2026 年收入对应 2027 年度住民税（各自治体口径存在差异，请以所在地公告为准）",
+      social: "社会保险被扶养者收入参考（不满 130 万 / 150 万 · 含交通费）",
+      socialDesc: "仅试算被扶养收入线；本人是否需要参保（如周 20 小时、企业人数）需另行评估",
+      specific: "特定亲族特别控除（19–22岁 · 136–159万满额 / 197万上限）",
+      specificDesc: "136万以下走特定扶养；136万超–159万扶养方享满额63万扣除；159万超–197万逐步递减，超197万归零"
     }
   },
   en: {
     hdrBadge: "2026 Tax Reform Ready · No Sign-Up",
     hdrTitle: "Japan Income Cap Free Calculator (¥1.78M / ¥1.30M / ¥1.50M)",
-    hdrLead: "Enter expected annual wages and tax-exempt commute allowance to check headroom across Japan's income tax, resident tax, and social insurance dependent caps.",
+    hdrLead: "Enter expected annual wages and tax-exempt commute allowance to check reference headroom across Japan's income tax, resident tax, and social insurance dependent caps.",
     secInput: "Enter Estimates (Calculated Locally in Your Browser)",
-    lblWage: "Expected Annual Wages & Bonus (Excl. Commute, JPY)",
+    lblWage: "Expected Annual Wages & Bonus (Incl. Taxable Commute, Excl. Tax-Exempt Commute, JPY)",
     lblCommute: "Annual Tax-Exempt Commute Allowance (JPY)",
     lblProfile: "Dependent Profile",
     optGeneral: "General Part-Time / Spouse (¥1.30M Social Ins.)",
-    optStudent: "Student Age 19–22 (Specific Relative / ¥1.50M)",
-    lblGrade: "Municipal Resident Tax Grade (Est.)",
+    optStudent: "Age 19–22 Non-Spouse Dependent (Specific Relative / ¥1.50M)",
+    lblGrade: "Municipal Resident Tax Grade (Est. · Check Local Rules)",
     optG1: "Grade 1 (Tokyo 23 Wards / Major Cities: ¥1,190,000)",
     optG2: "Grade 2 (Core Cities: ¥1,155,000)",
     optG3: "Grade 3 (Other Municipalities: ¥1,120,000)",
     secResult: "Estimated Cap Headroom (2026 Reference)",
-    disclaimer: "* Reference estimates based on publicly announced 2026–2027 Japanese tax and social insurance thresholds. Official employer payroll calendars (including Dec shifts paid in Jan), your health insurance union, and municipal rules prevail.",
+    disclaimer: "* Reference estimates based on publicly announced 2026–2027 Japanese rules. Mandatory personal social insurance enrollment (no ¥88k/mo floor from Oct 2026; 20h/wk; 36+ employees from Oct 2027) is evaluated separately per employer contract. Scheduled pay dates, health insurance union rules, and municipal rules prevail.",
     ctaTitle: "Need Exact Pay-Date Buckets & Multi-Job Tracking?",
-    ctaDesc: "This web tool checks annual totals only. Get JP Wall Calc for iOS to track multiple employers, cutoff/bank-holiday pay date shifts, 28h student weekly hour alerts, and privacy-first widgets—100% offline with zero ads.",
-    ctaLink: "View JP Wall Calc on the App Store",
-    within: "Within Cap", near: "Near Cap", over: "Exceeded",
+    ctaDesc: "This web tool checks annual totals only. Get JP Wall Calc for iOS to track multiple employers, cutoff/bank-holiday pay date shifts, 28h/week & 8h/day student alerts, and privacy-configurable widgets—offline with zero ads.",
+    ctaLink: "View JP Wall Calc on the App Store (Free Tier · One-Time Unlock)",
+    within: "Within Ref. Cap", near: "Near Cap", over: "Exceeded",
     rem: "Est. Left", overBy: "Est. Over",
+    invalidInput: "Please enter non-negative whole yen integers up to ¥100,000,000 (blank, negative, or decimal inputs are paused).",
+    specNormal: "Regular Specific Dependent",
+    specFull: "Full Deduction (¥630k)",
+    specTaper: "Gradual Taper Zone",
+    specOut: "Phased Out (>¥1.97M)",
     walls: {
-      incomeTax: "Income Tax Cap (¥1,780,000 · Excl. Commute)",
-      incomeDesc: "Calendar-year taxable wages excluding non-taxable commute",
-      resident: "Resident Tax Non-Taxable Reference (Excl. Commute)",
-      residentDesc: "Reference threshold by municipal grade (assessed next fiscal year)",
-      social: "Social Insurance Dependent Cap (Incl. Commute)",
-      socialDesc: "Typically includes commuting allowance in 12-month forward projections",
-      specific: "Specific Relative Special Deduction (Age 19–22 · ¥1,500,000 Full)",
-      specificDesc: "Parent deduction tapers above ¥1.50M and phases out at ¥1.88M"
+      incomeTax: "Income Tax Ref. Cap (¥1,780,000 · Tax Resident Wages Only)",
+      incomeDesc: "Calendar-year taxable wages excluding tax-exempt commute (non-residents/treaties differ)",
+      resident: "Resident Tax Non-Taxable Reference (Assessed Next FY)",
+      residentDesc: "2026 wages affect FY2027 resident tax; verify local rules with your municipality",
+      social: "Social Insurance Dependent Cap (<¥1.30M / <¥1.50M · Incl. Commute)",
+      socialDesc: "Dependent income reference only; personal 20h/wk employer enrollment rules are separate",
+      specific: "Specific Relative Special Deduction (Age 19–22 · ¥1.36M–¥1.59M Full / ¥1.97M Cap)",
+      specificDesc: "Up to ¥1.36M: regular dependent; >¥1.36M–¥1.59M: full ¥630k deduction; >¥1.59M–¥1.97M: tapers down, zero above ¥1.97M"
     }
   }
 };
@@ -249,8 +265,29 @@ let currentLang = "ja";
 const yenFmt = new Intl.NumberFormat("ja-JP");
 function yen(n){ return "¥" + yenFmt.format(Math.max(0, Math.round(n))); }
 
+function parseWholeYen(raw) {
+  const trimmed = String(raw ?? "").trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const val = Number(trimmed);
+  return Number.isSafeInteger(val) && val >= 0 && val <= 100000000 ? val : null;
+}
+
+function clearElement(el) {
+  while (el.firstChild) {
+    el.removeChild(el.firstChild);
+  }
+}
+
+function createEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
 function render() {
   const t = I18N[currentLang];
+  document.documentElement.lang = currentLang === "zh" ? "zh-Hans" : currentLang;
   document.getElementById("hdr-badge").textContent = t.hdrBadge;
   document.getElementById("hdr-title").textContent = t.hdrTitle;
   document.getElementById("hdr-lead").textContent = t.hdrLead;
@@ -270,8 +307,18 @@ function render() {
   document.getElementById("cta-desc").textContent = t.ctaDesc;
   document.getElementById("cta-link").textContent = t.ctaLink;
 
-  const wage = Math.max(0, Number(document.getElementById("wageInput").value) || 0);
-  const commute = Math.max(0, Number(document.getElementById("commuteInput").value) || 0);
+  const wage = parseWholeYen(document.getElementById("wageInput").value);
+  const commute = parseWholeYen(document.getElementById("commuteInput").value);
+  const container = document.getElementById("results");
+  clearElement(container);
+
+  if (wage === null || commute === null) {
+    const errCard = createEl("div", "wall-card");
+    errCard.appendChild(createEl("span", "pill warn", t.invalidInput));
+    container.appendChild(errCard);
+    return;
+  }
+
   const profile = document.getElementById("profileSelect").value;
   const residentLimit = Number(document.getElementById("gradeSelect").value) || 1190000;
   const socialLimit = profile === "student" ? 1500000 : 1300000;
@@ -283,30 +330,63 @@ function render() {
     { title: t.walls.social, desc: t.walls.socialDesc, obs: socialObserved, limit: socialLimit, strict: true }
   ];
   if (profile === "student") {
-    list.push({ title: t.walls.specific, desc: t.walls.specificDesc, obs: wage, limit: 1500000, strict: false });
+    let specStage = t.specFull;
+    let specCls = "ok";
+    let specLimit = 1590000;
+    if (wage <= 1360000) {
+      specStage = t.specNormal;
+      specCls = (wage / 1360000 >= 0.85) ? "warn" : "ok";
+      specLimit = 1360000;
+    } else if (wage <= 1590000) {
+      specStage = t.specFull;
+      specCls = (wage / 1590000 >= 0.95) ? "warn" : "ok";
+      specLimit = 1590000;
+    } else if (wage <= 1970000) {
+      specStage = t.specTaper;
+      specCls = "warn";
+      specLimit = 1970000;
+    } else {
+      specStage = t.specOut;
+      specCls = "over";
+      specLimit = 1970000;
+    }
+    list.push({
+      title: t.walls.specific,
+      desc: t.walls.specificDesc,
+      obs: wage,
+      limit: specLimit,
+      strict: false,
+      customBadge: specStage,
+      customCls: specCls
+    });
   }
 
-  const container = document.getElementById("results");
-  container.innerHTML = list.map(item => {
+  list.forEach(item => {
     const cap = item.strict ? (item.limit - 1) : item.limit;
     const isOver = item.obs > cap;
     const pct = Math.min(100, Math.round((item.obs / item.limit) * 100));
     const isNear = !isOver && (item.obs / item.limit) >= 0.85;
-    const cls = isOver ? "over" : (isNear ? "warn" : "ok");
-    const badge = isOver ? t.over : (isNear ? t.near : t.within);
+    const cls = item.customCls || (isOver ? "over" : (isNear ? "warn" : "ok"));
+    const badge = item.customBadge || (isOver ? t.over : (isNear ? t.near : t.within));
     const diffText = isOver
       ? `${t.overBy} ${yen(item.obs - cap)}`
       : `${t.rem} ${yen(cap - item.obs)}`;
-    return `
-      <div class="wall-card">
-        <div class="wall-head">
-          <span class="wall-title">${item.title}</span>
-          <span class="pill ${cls}">${badge} · ${diffText}</span>
-        </div>
-        <div class="bar-bg"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
-        <div class="wall-meta">${yen(item.obs)} / ${yen(item.limit)} (${pct}%) — ${item.desc}</div>
-      </div>`;
-  }).join("");
+
+    const card = createEl("div", "wall-card");
+    const head = createEl("div", "wall-head");
+    head.appendChild(createEl("span", "wall-title", item.title));
+    head.appendChild(createEl("span", `pill ${cls}`, `${badge} · ${diffText}`));
+    card.appendChild(head);
+
+    const barBg = createEl("div", "bar-bg");
+    const barFill = createEl("div", `bar-fill ${cls}`);
+    barFill.style.width = `${pct}%`;
+    barBg.appendChild(barFill);
+    card.appendChild(barBg);
+
+    card.appendChild(createEl("div", "wall-meta", `${yen(item.obs)} / ${yen(item.limit)} (${pct}%) — ${item.desc}`));
+    container.appendChild(card);
+  });
 }
 
 document.querySelectorAll(".lang-btn").forEach(btn => {
